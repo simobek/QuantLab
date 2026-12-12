@@ -1,1 +1,1 @@
-"""QuantLab learning core. Engine implementation intentionally pending."""
+"""QuantLab backtesting package."""
