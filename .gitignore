@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+*.env
+apiAlpaca.txt
+api*.txt
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+legacy_algt/historical_data/
+legacy_algt/.venv/
+
+# Legacy reference stays local and is not published.
+legacy_algt/
