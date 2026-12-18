@@ -203,3 +203,86 @@ def test_accounting_invariant(portfolio):
 def test_invalid_initial_cash(initial_cash):
     with pytest.raises(ValueError):
         Portfolio(initial_cash)
+
+@pytest.mark.parametrize("method", ["market_value", "equity", "unrealized_pnl"])
+@pytest.mark.parametrize("price", [0, -1, True, False, "100", None, float("nan"), float("inf"), float("-inf"), 10**1000])
+def test_invalid_valuation_prices(portfolio, method, price):
+    with pytest.raises(ValueError):
+        getattr(portfolio, method)(price)
+
+
+@pytest.mark.parametrize("cash", [True, False, "100", None, 10**1000])
+def test_invalid_cash_types(cash):
+    with pytest.raises(ValueError):
+        Portfolio(cash)
+
+
+def test_zero_capital():
+    p = Portfolio(0)
+    assert p.equity(100) == 0
+    with pytest.raises(ValueError):
+        p.buy(1, 100)
+
+
+def test_exact_cash_including_fee():
+    p = Portfolio(105)
+    p.buy(10, 10, fee=5)
+    assert p.cash == pytest.approx(0)
+    assert p.average_cost == pytest.approx(10.5)
+
+
+def test_reopening_position():
+    p = Portfolio(1000)
+    p.buy(5, 100, fee=5)
+    p.sell(5, 110, fee=2)
+    p.buy(2, 80, fee=4)
+    assert p.average_cost == pytest.approx(82)
+    assert p.realized_pnl == pytest.approx(43)
+    assert p.total_fees == pytest.approx(11)
+    assert p.equity(90) == pytest.approx(p.initial_cash + p.realized_pnl + p.unrealized_pnl(90))
+
+
+@pytest.mark.parametrize("side", ["buy", "sell"])
+@pytest.mark.parametrize("field,value", [("quantity", type("IntChild", (int,), {})(1)), ("quantity", 10**1000), ("price", True), ("price", "10"), ("fee", False), ("fee", "1"), ("fee", 10**1000)])
+def test_rejected_input_preserves_state(portfolio, side, field, value):
+    portfolio.buy(10, 100)
+    before = vars(portfolio).copy()
+    arguments = dict(quantity=1, price=100, fee=0)
+    arguments[field] = value
+    with pytest.raises(ValueError):
+        getattr(portfolio, side)(**arguments)
+    assert vars(portfolio) == before
+
+
+def test_oversell_preserves_state(portfolio):
+    portfolio.buy(2, 100)
+    before = vars(portfolio).copy()
+    with pytest.raises(ValueError):
+        portfolio.sell(3, 100)
+    assert vars(portfolio) == before
+
+
+@pytest.mark.parametrize("scenario", ["buy_product", "average_cost", "sell_product", "cash_sum", "fee_sum"])
+def test_arithmetic_overflow_is_atomic(scenario):
+    p = Portfolio(1e308)
+    if scenario == "buy_product":
+        action = lambda: p.buy(10, 1e308)
+    elif scenario == "average_cost":
+        p = Portfolio(1.6e308)
+        p.buy(2, 6e307)
+        p.sell(1, 1e308)
+        action = lambda: p.buy(1, 1.3e308)
+    elif scenario == "sell_product":
+        p.buy(10, 1)
+        action = lambda: p.sell(10, 1e308)
+    elif scenario == "cash_sum":
+        p.buy(1, 1)
+        action = lambda: p.sell(1, 1e308)
+    else:
+        p.buy(1, 1, fee=8e307)
+        p.sell(1, 1e308)
+        action = lambda: p.buy(1, 1, fee=1e308)
+    before = vars(p).copy()
+    with pytest.raises(ValueError):
+        action()
+    assert vars(p) == before
