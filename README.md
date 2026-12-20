@@ -2,7 +2,7 @@
 
 QuantLab is a Python project for a backtesting engine implemented from first principles.
 
-The repository contains OHLCV and financial input validation, immutable order and fill records, portfolio accounting, and tests. Execution, strategies, data adapters, metrics and the dashboard are planned components.
+The repository contains OHLCV and financial input validation, immutable order and fill records, portfolio accounting, execution with slippage and commission, and tests. Scheduling, strategies, data adapters, metrics and the dashboard are planned components.
 
 ## Installation
 

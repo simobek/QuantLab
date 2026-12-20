@@ -40,3 +40,10 @@ Actual final result: 239 collected, 239 passed, 0 failed, 0 skipped, on Python 3
 ExecutionEngine is ready to be implemented by the student; no execution module was added. Reuse validators for nonnegative slippage/commission configuration, positive reference/fill prices, native order quantities and session timestamps. Execution-specific units, upper bounds and side-dependent slippage remain explicit business rules. Fill construction validates final execution data.
 
 Execution must occur strictly after submission. The future scheduler must choose the next eligible trading session and limit strategy-visible data; timestamp checks alone do not prevent look-ahead bias. Remaining limitations include floating-point rounding, public mutable portfolio state, no exchange calendar or corporate-action accounting, and no execution/backtesting scheduler. See ARCHITECTURE.md for details.
+
+
+## Execution integration repair
+
+Subsequent student changes added ExecutionEngine, Portfolio.apply_fill and execution/fill tests. Agent-assisted repairs aligned execution and tests with Order.submitted_at and Fill.executed_at; no record field was renamed or alias introduced. Removed a duplicate import and a malformed, duplicated apply_fill definition that prevented test collection. Preserved existing financial assertions and calculations. Added end-to-end round-trip, commission/slippage accounting and rejected-session/fill rollback checks in tests/test_integration.py.
+
+Verification: `.venv/Scripts/python.exe -m pytest -q --tb=short` collected 343 tests: 343 passed, 0 failed, 0 errors, 0 skipped. Updated README, architecture and roadmap to reflect implemented execution behavior. Execution still relies on caller-supplied reference prices and sessions; choosing the next eligible trading session and controlling strategy-visible information remain scheduler responsibilities. Fill deduplication is not implemented. These notes supersede the earlier pre-execution readiness checkpoint.

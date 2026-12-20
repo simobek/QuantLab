@@ -1,4 +1,3 @@
-
 import math
 
 from quantlab.orders import Fill, Side
@@ -175,24 +174,12 @@ class Portfolio:
             ) from error
 
     def apply_fill(self, fill: Fill) -> None:
-        """Apply a candidate execution fill to the portfolio."""
-
+        """Apply a validated execution fill through atomic accounting methods."""
         if not isinstance(fill, Fill):
             raise TypeError("Expected a Fill instance")
-
         if fill.side == Side.BUY:
-            self.buy(
-                quantity=fill.quantity,
-                price=fill.price,
-                fee=fill.fee,
-            )
-
+            self.buy(fill.quantity, fill.price, fill.fee)
         elif fill.side == Side.SELL:
-            self.sell(
-                quantity=fill.quantity,
-                price=fill.price,
-                fee=fill.fee,
-            )
-
+            self.sell(fill.quantity, fill.price, fill.fee)
         else:
             raise ValueError("Unsupported fill side")

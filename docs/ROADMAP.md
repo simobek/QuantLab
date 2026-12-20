@@ -1,6 +1,6 @@
 # Roadmap
 
-All milestones are planned.
+OHLCV validation, portfolio accounting and execution price/commission calculations are implemented. Session scheduling, strategies and the remaining milestones are pending.
 
 | Milestone | Acceptance criteria |
 |---|---|

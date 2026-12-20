@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 from .orders import Order, Fill, Side, validate_side
@@ -98,10 +97,10 @@ class ExecutionEngine:
 
         validate_timestamp(executed_at)
 
-        if executed_at <= order.created_at:
+        if executed_at <= order.submitted_at:
             raise ValueError(
                 "Execution must occur in a later session "
-                "than order creation"
+                "than order submission"
             )
 
         price = self.execution_price(

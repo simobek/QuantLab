@@ -1,4 +1,3 @@
-
 from dataclasses import FrozenInstanceError
 
 import pandas as pd
@@ -27,7 +26,7 @@ class TestExecutionEngine:
         return Order(
             side=Side.BUY,
             quantity=100,
-            created_at=pd.Timestamp("2025-01-06"),
+            submitted_at=pd.Timestamp("2025-01-06"),
         )
 
     @pytest.fixture
@@ -35,7 +34,7 @@ class TestExecutionEngine:
         return Order(
             side=Side.SELL,
             quantity=100,
-            created_at=pd.Timestamp("2025-01-06"),
+            submitted_at=pd.Timestamp("2025-01-06"),
         )
 
     @pytest.fixture
@@ -332,7 +331,7 @@ class TestExecutionEngine:
         order = Order(
             side=Side.BUY,
             quantity=100,
-            created_at=pd.Timestamp("2025-01-03"),
+            submitted_at=pd.Timestamp("2025-01-03"),
         )
 
         executed_at = pd.Timestamp("2025-01-06")
@@ -413,7 +412,7 @@ class TestExecutionEngine:
         original_state = (
             buy_order.side,
             buy_order.quantity,
-            buy_order.created_at,
+            buy_order.submitted_at,
         )
 
         engine.execute(
@@ -425,7 +424,7 @@ class TestExecutionEngine:
         assert (
             buy_order.side,
             buy_order.quantity,
-            buy_order.created_at,
+            buy_order.submitted_at,
         ) == original_state
 
     def test_deterministic_execution(
