@@ -286,3 +286,27 @@ def test_arithmetic_overflow_is_atomic(scenario):
     with pytest.raises(ValueError):
         action()
     assert vars(p) == before
+
+
+from quantlab.exceptions import FinancialRejection, InsufficientCashError, InsufficientPositionError
+
+@pytest.mark.parametrize("case", ["buy", "position", "sell_fee"])
+def test_specific_financial_rejections(case):
+    p=Portfolio(100)
+    if case == "sell_fee":
+        p.buy(1,100)
+    before=vars(p).copy()
+    expected=InsufficientPositionError if case == "position" else InsufficientCashError
+    with pytest.raises(expected,match="requested.*available"):
+        if case == "buy": p.buy(1,100,1)
+        elif case == "position": p.sell(1,100)
+        else: p.sell(1,10,20)
+    assert vars(p)==before
+
+@pytest.mark.parametrize("quantity,price,fee", [(True,1,0),(1,0,0),(1,1,-1),(10,1e308,0)])
+def test_nonfinancial_errors_stay_nonfinancial(quantity,price,fee):
+    p=Portfolio(100); before=vars(p).copy()
+    with pytest.raises(ValueError) as caught:
+        p.buy(quantity,price,fee)
+    assert not isinstance(caught.value,FinancialRejection)
+    assert vars(p)==before

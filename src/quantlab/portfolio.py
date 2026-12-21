@@ -1,5 +1,7 @@
 import math
 
+from .exceptions import InsufficientCashError, InsufficientPositionError
+
 from quantlab.orders import Fill, Side
 from quantlab.validation import (
     validate_cash,
@@ -58,7 +60,7 @@ class Portfolio:
             )
 
             if total_cost > self.cash:
-                raise ValueError("Insufficient cash")
+                raise InsufficientCashError(f"Insufficient cash: requested {total_cost}, available {self.cash}")
 
             new_quantity = self.quantity + quantity
 
@@ -98,7 +100,7 @@ class Portfolio:
         validate_fee(fee)
 
         if quantity > self.quantity:
-            raise ValueError("Insufficient shares")
+            raise InsufficientPositionError(f"Insufficient shares: requested {quantity}, available {self.quantity}")
 
         try:
             proceeds = _finite_result(
@@ -124,6 +126,12 @@ class Portfolio:
             ) from error
 
         # Validate candidate state before committing.
+        _finite_result(new_cash)
+        if new_cash < 0:
+            raise InsufficientCashError(
+                f"Insufficient cash for selling fee: requested {fee}, "
+                f"available {self.cash + quantity * price}"
+            )
         validate_cash(new_cash)
         validate_fee(new_total_fees)
 
